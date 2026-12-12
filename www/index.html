@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SvgVerlet.js demos</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font: 100%/1.5 system-ui, sans-serif;
+      color: #e7ecea;
+      background: #121615;
+    }
+    body { margin: 0; }
+    main { max-width: 50rem; margin: 0 auto; padding: clamp(2rem, 8vw, 6rem) 1.5rem; }
+    h1 { margin: 0; font-size: clamp(2.25rem, 7vw, 4rem); letter-spacing: -.04em; }
+    p { margin: .25rem 0 2rem; color: #b5c3bd; }
+    ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+      gap: .75rem;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    a { color: #a7e3c2; text-underline-offset: .2em; }
+    li a {
+      display: block;
+      padding: 1rem 1.25rem;
+      border: 1px solid #485851;
+      border-radius: .5rem;
+    }
+    li a:hover, li a:focus-visible { background: #22392f; }
+    footer { margin-top: 2rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>SvgVerlet.js demos</h1>
+    <p>Interactive SVG physics built with TypeScript.</p>
+    <ul>
+      <li><a href="examples/hello.html">Hello</a></li>
+      <li><a href="examples/grid.html">Grid</a></li>
+      <li><a href="examples/grass.html">Grass</a></li>
+      <li><a href="examples/nike.html">Nike</a></li>
+      <li><a href="examples/media-space.html">Media Space</a></li>
+      <li><a href="examples/external-file.html">External SVG</a></li>
+    </ul>
+    <footer><a href="https://github.com/miketucker/svg-verlet.js">Source on GitHub</a></footer>
+  </main>
+</body>
+</html>

@@ -10,19 +10,21 @@ This library implements portions of the SVG spec, but there are still a lot of h
 
 ### Examples
 
-This library was abstracted out of my current portfolio:
+Select any preview to open the interactive demo, or visit the [demo gallery](https://miketucker.github.io/svg-verlet.js/).
 
-[http://mike-tucker.com/13](http://mike-tucker.com/13/)
+| Demo | Demo |
+| --- | --- |
+| **[Hello](https://miketucker.github.io/svg-verlet.js/examples/hello.html)**<br>[![Letters and signs swinging from a network of strings](docs/examples/hello.gif)](https://miketucker.github.io/svg-verlet.js/examples/hello.html) | **[Grid](https://miketucker.github.io/svg-verlet.js/examples/grid.html)**<br>[![A circular grid of shapes turning in the wind](docs/examples/grid.gif)](https://miketucker.github.io/svg-verlet.js/examples/grid.html) |
+| **[Grass](https://miketucker.github.io/svg-verlet.js/examples/grass.html)**<br>[![Angular grass blades bending in the wind](docs/examples/grass.gif)](https://miketucker.github.io/svg-verlet.js/examples/grass.html) | **[Nike](https://miketucker.github.io/svg-verlet.js/examples/nike.html)**<br>[![A figure drawn with colorful animated lines](docs/examples/nike.gif)](https://miketucker.github.io/svg-verlet.js/examples/nike.html) |
+| **[Media Space](https://miketucker.github.io/svg-verlet.js/examples/media-space.html)**<br>[![Colorful outlines rippling with procedural noise](docs/examples/media-space.gif)](https://miketucker.github.io/svg-verlet.js/examples/media-space.html) | **[External SVG](https://miketucker.github.io/svg-verlet.js/examples/external-file.html)**<br>[![Animated grass loaded from a separate SVG file](docs/examples/external-file.gif)](https://miketucker.github.io/svg-verlet.js/examples/external-file.html) |
 
 ### Plugins
 
-There are various plugins included, and here are some examples:
-
-* [MousePull](http://mike-tucker.com/13/hello) - Attractor based on mouse or touch inputs
-* [Gravity](http://mike-tucker.com/13/contact) - Constant force applied to all verlet points
-* [Wind](http://mike-tucker.com/13/grid) - Applies forces to verlet points using perlin noise
-* [NoiseWarp](http://mike-tucker.com/13/media_space) - Offsets verlet points with a perlin noise field
-* StatWrapper - Because every JS library needs some [Mr Doob](github.com/mrdoob/) stats.
+- [MousePull](src/plugins/MousePull.ts) attracts points to mouse or touch input.
+- [Gravity](src/plugins/Gravity.ts) applies a constant directional force to unlocked points.
+- [Wind](src/plugins/Wind.ts) applies a force field based on Perlin noise.
+- [NoiseWarp](src/plugins/NoiseWarp.ts) offsets points with a Perlin noise field.
+- [StatWrapper](src/plugins/StatWrapper.ts) displays frame timing using the included `stats.js`.
 
 ==========
 
@@ -50,15 +52,31 @@ npm run build
 
 The build checks the TypeScript in `src/` and generates `www/js/svgVerlet.js` and `www/js/svgVerlet-min.js`. Run `npm run typecheck` to check types without rebuilding, or `npm run watch` to rebuild the readable bundle on save.
 
-The HTML examples still load the bundle as a classic script with browser globals such as `svg.Scene`, `plugins.Gravity`, and `examples.ColorSvgScene`. Load jQuery before using a scene and include `stats.js` if you use `plugins.StatWrapper`.
+#### TypeScript usage
 
-#### Loading external SVG files
+Import the classes directly from `src/` when bundling a TypeScript entry point in this repo. Load jQuery on the page and put an inline SVG inside `#container`.
 
-Serve `www/` over HTTP to run the external-file example. For example, run `python3 -m http.server 8000 --directory www`, then open `http://localhost:8000/examples/external-file.html`.
+```ts
+import { Scene } from "./src/svg/Scene";
+import { Gravity } from "./src/plugins/Gravity";
+import { MousePull } from "./src/plugins/MousePull";
 
-#### Extending a scene
+const scene = new Scene({ container: "#container" });
+scene.addPlugin(new Gravity());
+scene.addPlugin(new MousePull());
+```
 
-The examples show how to add plugins and customize scenes. See `src/svg/Scene.ts` for the SVG scene API.
+The HTML demos load `www/js/svgVerlet.js` as a classic script after jQuery. This exposes browser globals such as `svg.Scene`, `plugins.Gravity`, and `examples.ColorSvgScene`. Include `stats.js` when using `plugins.StatWrapper`.
+
+#### Running the demos locally
+
+Serve `www/` over HTTP so the external SVG example can load its asset.
+
+```sh
+python3 -m http.server 8000 --directory www
+```
+
+Open a sample under `http://localhost:8000/examples/`, such as [External SVG](http://localhost:8000/examples/external-file.html).
 
 ==========
 
