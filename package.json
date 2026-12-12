@@ -1,18 +1,19 @@
 {
-        "name"    : "SvgVerlet",
-
-        "version" : "0.1.0",
-
-        "description" : "SVG-based Verlet physics library. Written in Coffeescript.",
-
-        "author"  : {
-                "name"  : "Mike Tucker",
-                "email" : "mail@mike-tucker.com",
-                "url"   : "http://mike-tucker.com"
-        },
-
-        "dependencies" : {
-                "coffee-script" : ">=1.6.x",
-                "coffee-toaster" : ">=0.6.x"
-        }
+  "name": "SvgVerlet",
+  "version": "0.1.0",
+  "description": "SVG-based Verlet physics library written in TypeScript.",
+  "author": {
+    "name": "Mike Tucker",
+    "email": "mail@mike-tucker.com",
+    "url": "http://mike-tucker.com"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.2",
+    "typescript": "^7.0.2"
+  },
+  "scripts": {
+    "build": "npm run typecheck && esbuild src/browser.ts --bundle --outfile=www/js/svgVerlet.js && esbuild src/browser.ts --bundle --minify --outfile=www/js/svgVerlet-min.js",
+    "typecheck": "tsc --noEmit",
+    "watch": "esbuild src/browser.ts --bundle --outfile=www/js/svgVerlet.js --watch"
+  }
 }

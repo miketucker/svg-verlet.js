@@ -2,7 +2,7 @@
 
 #### Version 0.1
 
-A verlet-based physics library for SVG files written in Coffeescript.
+A Verlet physics library for SVG files written in TypeScript.
 
 This library implements portions of the SVG spec, but there are still a lot of holes. I'd recommend using the included SVG files as a rough idea of what will work and what won't. 
  
@@ -41,51 +41,24 @@ A common workflow without code would be:
 
 ## Getting Started: For Developers
 
-If you're new to CoffeeScript, I'd suggest reading up here: [coffeescript.org](http://coffeescript.org/)
+Run these commands from the repository root.
 
-#### 1) Install the [NPM](https://npmjs.org/) packages
+```sh
+npm ci
+npm run build
+```
 
-`	npm install
-`
+The build checks the TypeScript in `src/` and generates `www/js/svgVerlet.js` and `www/js/svgVerlet-min.js`. Run `npm run typecheck` to check types without rebuilding, or `npm run watch` to rebuild the readable bundle on save.
 
-#### 2) Start watching for coffeescript updates
+The HTML examples still load the bundle as a classic script with browser globals such as `svg.Scene`, `plugins.Gravity`, and `examples.ColorSvgScene`. Load jQuery before using a scene and include `stats.js` if you use `plugins.StatWrapper`.
 
-This library uses [coffee-toaster](https://github.com/serpentem/coffee-toaster) for compiling all of the `.coffee` files together. 
+#### Loading external SVG files
 
-I'm sure there are other ones out there, so if any others work for you, let me know.
+Serve `www/` over HTTP to run the external-file example. For example, run `python3 -m http.server 8000 --directory www`, then open `http://localhost:8000/examples/external-file.html`.
 
+#### Extending a scene
 
-`
-	toaster -w
-`
-
-#### 3) Save and Iterate
-
-Any changes to your `.coffee` files will automatically compile into `js/main.js`. 
-
-Then just refresh your browser, or try using [LiveReload](http://livereload.com/).
-
-
-#### 4) "But I hate coffeescript"
-
-Calm down, you don't need to use it. Just include the main js file, and extend the classes however you want.
-
-However, you'll probably want to read the `.coffee` source files to get an idea of what is going on inside.
-
-
-#### 5) Loading external SVG files
-
-Copy and pasting SVG data into the HTML file gets old fast.
-
-Open the `external-file.html` example. 
-
-This requires a webserver because of local file policies with javascript. If you're just starting out, I recommend [MAMP](http://www.mamp.info/en/index.html) (Mac) or [WAMP](http://www.wampserver.com/en/) (Windows)
-
-
-#### 6) Extras
-
-You'll notice in the examples files, there are little tidbits that are done outside of the classes. This is where plugins can go, and other changes to the scene.
-
+The examples show how to add plugins and customize scenes. See `src/svg/Scene.ts` for the SVG scene API.
 
 ==========
 
