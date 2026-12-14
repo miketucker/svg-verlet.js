@@ -6,7 +6,7 @@
 
 A Verlet physics engine for SVG, written in TypeScript. Lines become strings and rods, shapes swing, stretch, tear and collide, and the artwork stays a live SVG you can style with CSS.
 
-[![Version](https://img.shields.io/badge/version-1.0.0-2f855a)](package.json)
+[![Version](https://img.shields.io/badge/version-1.5.0-2f855a)](package.json)
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Demos](https://img.shields.io/badge/demos-live-e8ece9)](https://miketucker.github.io/svg-verlet.js/)
 
