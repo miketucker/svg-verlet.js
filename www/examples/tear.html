@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>SvgVerlet.js - Tear</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
+		<script src="../js/jquery-1.9.1.min.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			html, body { background: #000; --ui-ink: #f1e6d8; --ui-bg: #000; }
+			#Verlets line { stroke-width: 1.4; stroke-linecap: round; }
+			.stretch-0 { stroke: #8f7f9e; }
+			.stretch-1 { stroke: #c9b6c9; }
+			.stretch-2 { stroke: #f1e6d8; }
+			.stretch-3 { stroke: #f7c873; stroke-width: 1.8; }
+			.stretch-4 { stroke: #f58a4b; stroke-width: 2.2; }
+			.stretch-5 { stroke: #ff4d4d; stroke-width: 2.6; }
+			/* Patchwork seams stay heavier whatever their stretch shade. */
+			#Verlets line[data-seam] { stroke-width: 2.4; }
+			#Verlets line[data-weave] { stroke-width: .8; stroke-opacity: .5; }
+			#Pins circle { fill: #000; stroke: #f1e6d8; stroke-width: 1.5; }
+		</style>
+	</head>
+	<body>
+
+		<div id="container">
+			<svg xmlns="http://www.w3.org/2000/svg" width="640px" height="520px" viewBox="0 0 640 520">
+				<g id="Verlets"></g>
+				<g id="Locks"></g>
+				<g id="Pins"></g>
+			</svg>
+		</div>
+
+
+		<script type="text/javascript">
+			$(function(){
+				var P = DemoKit.presets;
+				// Pull mode yanks hard enough to rip the cloth; cut mode slices it.
+				function setMode(ctx) {
+					ctx.cutter.enabled = ctx.mode === "cut";
+					ctx.mouse.downStrength = ctx.mode === "cut" ? ctx.mouse.strength : ctx.press;
+				}
+				DemoKit.start({
+					controls: [].concat(
+						[
+							{ group: "Drag" },
+							{ key: "mode", type: "choice", label: "Mode", value: "pull",
+								options: [{ label: "Pull", value: "pull" }, { label: "Cut", value: "cut" }],
+								tip: "Pull yanks the cloth until it rips; Cut slices it",
+								apply: function(ctx, v){ ctx.mode = v; setMode(ctx); } },
+							{ key: "hover", label: "Hover", min: 0, max: 0.02, step: 0.0005, value: 0.002,
+								tip: "Pull toward the cursor while it moves", apply: function(ctx, v){ ctx.mouse.strength = v; setMode(ctx); } },
+							{ key: "press", label: "Pull", min: 0, max: 0.15, step: 0.001, value: 0.05,
+								tip: "Grip strength in Pull mode", apply: function(ctx, v){ ctx.press = v; setMode(ctx); } },
+							{ group: "Cloth" },
+							{ key: "pattern", type: "choice", label: "Pattern", value: "square", rebuild: true,
+								options: [
+									{ label: "Grid", value: "square" }, { label: "Tri", value: "triangle" },
+									{ label: "Patch", value: "patchwork" }, { label: "Web", value: "web" }
+								],
+								tip: "Square grid, triangular lattice, a quilt of random patches, or a spiderweb" },
+							{ key: "clothWidth", label: "Width", min: 150, max: 1000, step: 5, value: 525, rebuild: true,
+								tip: "Cloth width (a web uses the smaller of width and height)" },
+							{ key: "clothHeight", label: "Height", min: 80, max: 700, step: 5, value: 315, rebuild: true,
+								tip: "Cloth height" },
+							{ key: "density", label: "Density", min: 4, max: 70, step: 1, value: 35, rebuild: true,
+								tip: "Cells across the cloth: more makes a finer weave" },
+							{ group: "Attach" },
+							{ key: "attach", type: "choice", label: "Pins", value: "rod", rebuild: true,
+								options: [
+									{ label: "Rod", value: "rod" }, { label: "Spaced", value: "spaced" },
+									{ label: "Corners", value: "corners" }, { label: "Center", value: "center" }
+								],
+								tip: "Rod pins the whole top edge; Spaced uses Count pins; Corners the two ends; Center a single pin" },
+							{ key: "pins", label: "Count", min: 2, max: 24, step: 1, value: 6, rebuild: true,
+								tip: "Number of pins in Spaced mode" }
+						],
+						P.wind(0.006, 0.004, 0.01, 0.05),
+						[{ group: "Physics" }, P.gravity(0.012), P.damping(0.01), P.tear(2.6), P.passes(5)]
+					),
+					setup: function(params){
+						var scene = new examples.ClothScene({
+							pattern: params.pattern,
+							clothWidth: params.clothWidth,
+							clothHeight: params.clothHeight,
+							density: params.density,
+							attach: params.attach,
+							pins: params.pins
+						});
+						var wind = new plugins.Wind(false);
+						wind.zoom = 0.004;
+						var ctx = {
+							scene: scene,
+							mode: "pull",
+							press: 0.05,
+							mouse: new plugins.MousePull(0.002, 0.05),
+							cutter: new plugins.Cutter(),
+							gravity: new plugins.Gravity(0.012, null, false),
+							wind: wind
+						};
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.wind);
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.cutter);
+						return ctx;
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

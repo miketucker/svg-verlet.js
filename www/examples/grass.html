@@ -1,161 +1,89 @@
-<!DOCTYPE html>  
+<!DOCTYPE html>
 <html lang="en">
 	<head>
 		<title>SvgVerlet.js - Grass</title>
 		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
-		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			html, body { background: #000; --ui-ink: #e6efd8; --ui-bg: #000; }
+			.strand { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+			.head line { stroke: #f3f1e6; stroke-width: .8; stroke-linecap: round; }
+			.head circle { fill: #f3f1e6; }
+			.head .core { fill: #c9c19c; }
+			.ground { stroke: #e6efd8; stroke-opacity: .12; stroke-width: 2; }
+		</style>
 	</head>
 	<body>
 
 		<div id="container">
-<svg version="1.1" id="Layer_1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" x="0px" y="0px"
-	 width="800px" height="600px" viewBox="0 0 800 600" enable-background="new 0 0 800 600" xml:space="preserve">
-<g id="Verlets">
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="200" y1="452" x2="205" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="205" y1="400" x2="210" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="210" y1="350" x2="215" y2="300"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="215" y1="300" x2="220" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="220" y1="350" x2="225" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="225" y1="400" x2="230" y2="452"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="225" y1="400" x2="205" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="210" y1="350" x2="220" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="220" y1="350" x2="205" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="225" y1="400" x2="200" y2="452"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="250" y1="451.766" x2="255" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="255" y1="410.588" x2="260" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="260" y1="369.412" x2="265" y2="328.234"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="265" y1="328.234" x2="270" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="270" y1="369.412" x2="275" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="275" y1="410.588" x2="280" y2="451.766"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="275" y1="410.588" x2="255" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="260" y1="369.412" x2="270" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="270" y1="369.412" x2="255" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="275" y1="410.588" x2="250" y2="451.766"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="300" y1="452" x2="305" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="305" y1="400" x2="310" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="310" y1="350" x2="315" y2="300"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="315" y1="300" x2="320" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="320" y1="350" x2="325" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="325" y1="400" x2="330" y2="452"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="325" y1="400" x2="305" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="310" y1="350" x2="320" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="320" y1="350" x2="305" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="325" y1="400" x2="300" y2="452"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="350" y1="451.766" x2="355" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="355" y1="410.588" x2="360" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="360" y1="369.412" x2="365" y2="328.234"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="365" y1="328.234" x2="370" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="370" y1="369.412" x2="375" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="375" y1="410.588" x2="380" y2="451.766"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="375" y1="410.588" x2="355" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="360" y1="369.412" x2="370" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="370" y1="369.412" x2="355" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="375" y1="410.588" x2="350" y2="451.766"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="400" y1="452" x2="405" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="405" y1="400" x2="410" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="410" y1="350" x2="415" y2="300"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="415" y1="300" x2="420" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="420" y1="350" x2="425" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="425" y1="400" x2="430" y2="452"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="425" y1="400" x2="405" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="410" y1="350" x2="420" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="420" y1="350" x2="405" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="425" y1="400" x2="400" y2="452"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="450" y1="451.766" x2="455" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="455" y1="410.588" x2="460" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="460" y1="369.412" x2="465" y2="328.234"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="465" y1="328.234" x2="470" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="470" y1="369.412" x2="475" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="475" y1="410.588" x2="480" y2="451.766"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="475" y1="410.588" x2="455" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="460" y1="369.412" x2="470" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="470" y1="369.412" x2="455" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="475" y1="410.588" x2="450" y2="451.766"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="500" y1="452" x2="505" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="505" y1="400" x2="510" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="510" y1="350" x2="515" y2="300"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="515" y1="300" x2="520" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="520" y1="350" x2="525" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="525" y1="400" x2="530" y2="452"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="525" y1="400" x2="505" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="510" y1="350" x2="520" y2="350"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="520" y1="350" x2="505" y2="400"/>
-	<line fill="none" stroke="#666666" stroke-width="2" stroke-miterlimit="10" x1="525" y1="400" x2="500" y2="452"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="550" y1="451.766" x2="555" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="555" y1="410.588" x2="560" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="560" y1="369.412" x2="565" y2="328.234"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="565" y1="328.234" x2="570" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="570" y1="369.412" x2="575" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="575" y1="410.588" x2="580" y2="451.766"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="575" y1="410.588" x2="555" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="560" y1="369.412" x2="570" y2="369.412"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="570" y1="369.412" x2="555" y2="410.588"/>
-	<line fill="none" stroke="#999999" stroke-width="2" stroke-miterlimit="10" x1="575" y1="410.588" x2="550" y2="451.766"/>
-</g>
-<g id="Locks">
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="200" cy="452" r="10"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="230" cy="452" r="10"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="250" cy="451.765" rx="10" ry="8.235"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="280" cy="451.765" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="300" cy="452" r="10"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="330" cy="452" r="10"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="350" cy="451.765" rx="10" ry="8.235"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="380" cy="451.765" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="400" cy="452" r="10"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="430" cy="452" r="10"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="450" cy="451.765" rx="10" ry="8.235"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="480" cy="451.765" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="500" cy="452" r="10"/>
-	<circle opacity="0.5" fill="#FF0000" enable-background="new    " cx="530" cy="452" r="10"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="550" cy="451.765" rx="10" ry="8.235"/>
-	<ellipse opacity="0.5" fill="#FF0000" enable-background="new    " cx="580" cy="451.765" rx="10" ry="8.235"/>
-</g>
-<g id="Wind">
-	<circle opacity="0.5" fill="#00FF00" enable-background="new    " cx="215" cy="300" r="10"/>
-	<ellipse opacity="0.5" fill="#00FF00" enable-background="new    " cx="265" cy="328.235" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#00FF00" enable-background="new    " cx="315" cy="300" r="10"/>
-	<ellipse opacity="0.5" fill="#00FF00" enable-background="new    " cx="365" cy="328.235" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#00FF00" enable-background="new    " cx="415" cy="300" r="10"/>
-	<ellipse opacity="0.5" fill="#00FF00" enable-background="new    " cx="465" cy="328.235" rx="10" ry="8.235"/>
-	<circle opacity="0.5" fill="#00FF00" enable-background="new    " cx="515" cy="300" r="10"/>
-	<ellipse opacity="0.5" fill="#00FF00" enable-background="new    " cx="565" cy="328.235" rx="10" ry="8.235"/>
-</g>
-<g id="Statics">
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="153.5" y1="452" x2="627.5" y2="452"/>
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="99" y1="470" x2="262.5" y2="470"/>
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="590" y1="464.5" x2="515" y2="464.5"/>
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="640.834" y1="436.167" x2="612.5" y2="436.167"/>
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="129.501" y1="436.167" x2="107.5" y2="436.167"/>
-	<line fill="none" stroke="#CCCCCC" stroke-width="2" stroke-miterlimit="10" x1="676" y1="478" x2="579" y2="478"/>
-</g>
-</svg>
-
-
+			<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="440" viewBox="0 0 1100 440"></svg>
 		</div>
 
 		<script type="text/javascript">
 			$(function(){
-					main = new examples.ColorSvgScene();
-					
-					$("#container").css("position","fixed");
-					$("#container").css("left","50%");
-					$("#container").css("top","50%");
-
-					main.addPlugin(new plugins.MousePull());
-
-					gravity = new plugins.Gravity();
-					gravity.y = - 0.1;
-					main.addPlugin(gravity);
-					
-					wind = new plugins.Wind(true);
-					wind.strength = 0.05;
-					main.addPlugin(wind);
+				var P = DemoKit.presets;
+				var seed = 1;
+				var demo = DemoKit.start({
+					controls: [].concat(
+						[
+							{ group: "Meadow" },
+							{ key: "count", label: "Strands", min: 10, max: 300, step: 1, value: 66, rebuild: true,
+								tip: "How many strands of grass; regrows the meadow" },
+							{ key: "dandelions", label: "Heads", min: 0, max: 30, step: 1, value: 1, rebuild: true,
+								tip: "How many of the strands carry a seed head; regrows the meadow" },
+							{ key: "minHeight", label: "Shortest", min: 40, max: 300, step: 5, value: 110, rebuild: true,
+								tip: "Height of the shortest strands; regrows the meadow" },
+							{ key: "maxHeight", label: "Tallest", min: 100, max: 500, step: 5, value: 420, rebuild: true,
+								tip: "Height of the tallest strands; regrows the meadow" },
+							{ key: "spring", label: "Spring", min: 0.005, max: 0.3, step: 0.005, value: 0.05,
+								tip: "How strongly a strand springs back upright", apply: function(ctx, v){ ctx.scene.spring = v; } },
+							{ group: "Wind" },
+							{ key: "windStrength", label: "Strength", min: -0.05, max: 0.05, step: 0.0005, value: 0.014,
+								tip: "Steady push of the wind; negative blows to the left", apply: function(ctx, v){ ctx.breeze.strength = v; } },
+							{ key: "gust", label: "Waves", min: 0, max: 2, step: 0.05, value: 1,
+								tip: "How strong the wave crests are compared with the calm air between them", apply: function(ctx, v){ ctx.breeze.gust = v; } },
+							{ key: "windScale", label: "Scale", min: 0.0005, max: 0.006, step: 0.0001, value: 0.0015,
+								tip: "Higher values give shorter waves, closer together", apply: function(ctx, v){ ctx.breeze.scale = v; } },
+							{ key: "windSpeed", label: "Speed", min: 0, max: 0.03, step: 0.0005, value: 0.005,
+								tip: "How fast the waves roll across the meadow", apply: function(ctx, v){ ctx.breeze.speed = v; } },
+							{ group: "Brush" },
+							{ key: "brush", label: "Strength", min: 0, max: 2, step: 0.05, value: 0.5,
+								tip: "How hard moving the pointer through the grass pushes it aside", apply: function(ctx, v){ ctx.scene.brush = v; } },
+							{ key: "brushRadius", label: "Reach", min: 10, max: 200, step: 5, value: 150,
+								tip: "How far around the pointer the grass is brushed", apply: function(ctx, v){ ctx.scene.brushRadius = v; } }
+						],
+						[{ group: "Physics" }, P.gravity(0.002, 0, 0.03), P.damping(0.04)]
+					),
+					actions: [{ label: "Regrow", tip: "Grow a new meadow with the same settings", run: function(){
+						seed = Math.floor(Math.random() * 1e9);
+						demo.rebuild();
+					} }],
+					setup: function(params){
+						var scene = new examples.GrassScene({
+							count: params.count,
+							dandelions: params.dandelions,
+							minHeight: Math.min(params.minHeight, params.maxHeight),
+							maxHeight: Math.max(params.minHeight, params.maxHeight),
+							seed: seed
+						});
+						var ctx = {
+							scene: scene,
+							gravity: new plugins.Gravity(0.002, null, false),
+							breeze: new plugins.Breeze()
+						};
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.breeze);
+						return ctx;
+					}
+				});
 			});
 		</script>
-
-		
 	</body>
-</html>			
+</html>

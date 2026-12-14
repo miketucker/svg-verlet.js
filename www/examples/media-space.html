@@ -4,9 +4,13 @@
 		<title>SvgVerlet.js - Media Space</title>
 		<meta charset="utf-8">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
 		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
 	</head>
 	<body>
 
@@ -965,47 +969,57 @@
 
 		<script type="text/javascript">
 			$(function(){
-				$("#container").css("position","absolute");
-				$("#container").css("left","50%");
-				$("#container").css("top","50%");
-				$("html,body").css("background-color","#000");
-			
-				warp = new plugins.NoiseWarp();
-
-				var t = 0.0;
-
-				function warpUpdate(){
-					warp.speed = 0.005 + Math.sin(t) * 0.01;
-					warp.strength = 1.0 + Math.cos(t) * 1.0;
-
-					warp.update();
-					t+=0.00001;
-					requestAnimationFrame(warpUpdate);
-				}
-
-				warp.zoom = 0.002;
-
-				main = new svg.Scene({
-					callback: function(){
-						$(this.svg).find("line,polyline,polygon,path").each(function(){
-
-							var h = Math.random() * 0.3 + 0.5;
-							if(h > 1.0) h -= 1.0;
-
-							this.setAttribute("stroke",util.Color.hsvToHex(h , Math.random() * 0.4 + 0.6, Math.random() * 0.3 + 0.7));
+				$("html,body").css("background-color", "#000");
+				DemoKit.start({
+					controls: [
+						{ group: "Shape" },
+						{ key: "subdivisions", label: "Subdivide", min: 1, max: 8, step: 1, value: 1, rebuild: true,
+							tip: "Split every segment into this many pieces: more ripple in finer detail" },
+						{ group: "Warp" },
+						{ key: "strength", label: "Strength", min: 0, max: 6, step: 0.05, value: 1,
+							tip: "How far the noise pushes each point", apply: function(ctx, v){ ctx.strength = v; } },
+						{ key: "swing", label: "Swing", min: 0, max: 4, step: 0.05, value: 1,
+							tip: "How much the strength rises and falls over time", apply: function(ctx, v){ ctx.swing = v; } },
+						{ key: "speed", label: "Speed", min: 0, max: 0.04, step: 0.0005, value: 0.005,
+							tip: "How fast the noise field moves", apply: function(ctx, v){ ctx.speed = v; } },
+						{ key: "zoom", label: "Scale", min: 0.0005, max: 0.02, step: 0.0005, value: 0.002,
+							tip: "Higher values give smaller ripples", apply: function(ctx, v){ ctx.warp.zoom = v; } }
+					],
+					setup: function(params){
+						// The scene stays paused; this loop drives the warp and redraws instead.
+						var ctx = { warp: new plugins.NoiseWarp(), strength: 1, swing: 1, speed: 0.005, running: true, t: 0 };
+						function loop(){
+							if (!ctx.running) return;
+							ctx.warp.speed = ctx.speed + Math.sin(ctx.t) * 0.01;
+							ctx.warp.strength = ctx.strength + Math.cos(ctx.t) * ctx.swing;
+							ctx.warp.update();
+							ctx.t += 0.002;
+							requestAnimationFrame(loop);
+						}
+						ctx.scene = new svg.Scene({
+							subdivisions: params.subdivisions,
+							callback: function(){
+								$(this.svg).find("line,polyline,polygon,path").each(function(){
+									this.setAttribute("stroke", util.Color.hsvToHex(Math.random() * 0.3 + 0.5, Math.random() * 0.4 + 0.6, Math.random() * 0.3 + 0.7));
+								});
+								$("#iPhone,#Android,#Gallery,#Details").find("line,polyline,polygon,path").each(function(){
+									this.setAttribute("stroke", util.Color.hsvToHex(0, 0, 0.3));
+								});
+								loop();
+							}
 						});
-						$("#iPhone,#Android,#Gallery,#Details").find("line,polyline,polygon,path").each(function(){
-							this.setAttribute("stroke",util.Color.hsvToHex( 0.0 , 0.0 , 0.3 ));
-						});
-
-						warpUpdate();
+						ctx.scene.pause();
+						ctx.scene.addPlugin(ctx.warp);
+						ctx.dispose = function(){ ctx.running = false; };
+						ctx.pause = function(){ ctx.running = false; };
+						ctx.play = function(){
+							if (ctx.running) return;
+							ctx.running = true;
+							loop();
+						};
+						return ctx;
 					}
 				});
-				
-				main.pause();
-
-
-				main.addPlugin(warp);
 			});
 		</script>
 

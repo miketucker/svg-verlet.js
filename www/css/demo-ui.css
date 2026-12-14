@@ -1,0 +1,34 @@
+/*
+ * Page styles for the examples. The control panel is MiniGuiJS (css/minigui.css);
+ * theme it per page with --ui-ink (text and lines), --ui-panel (background) and --ui-bg (page colour).
+ */
+#container svg { -webkit-user-select: none; user-select: none; }
+
+.minigui {
+	--mg-ink: var(--ui-ink);
+	--mg-panel: var(--ui-panel);
+	--mg-bg: var(--ui-bg);
+}
+
+/* Print the scene alone, edge to edge, in the page's own colours. */
+@media print {
+	html, body {
+		width: 100%;
+		height: 100%;
+		overflow: hidden;
+		-webkit-print-color-adjust: exact;
+		print-color-adjust: exact;
+	}
+	.minigui { display: none !important; }
+	#container {
+		position: fixed !important;
+		inset: 0;
+		width: 100% !important;
+		height: 100% !important;
+	}
+	#container svg {
+		width: 100vw !important;
+		height: 100vh !important;
+		margin: 0 !important;
+	}
+}

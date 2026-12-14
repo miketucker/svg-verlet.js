@@ -1,5 +1,6 @@
 import { BaseScene } from "../BaseScene";
 import type { Point } from "../verlet/Point";
+import { General } from "../util/General";
 import { BasePlugin } from "./BasePlugin";
 
 export class MousePull extends BasePlugin {
@@ -76,18 +77,25 @@ export class MousePull extends BasePlugin {
   onMouseDown = () => this.mouse.down = 2;
   onMouseUp = () => this.mouse.down = 1;
 
-  onMouseMove = (event: MouseEvent) => {
+  onMouseMove = (event: MouseEvent) => this.moveTo(event.clientX, event.clientY, event.pageX, event.pageY);
+
+  // SVG coordinates under the pointer, allowing for any viewBox offset or scale.
+  moveTo(clientX: number, clientY: number, pageX: number, pageY: number) {
+    if (this.dom instanceof SVGSVGElement) {
+      const point = General.svgPoint(this.dom, clientX, clientY);
+      this.mouse.x = point.x;
+      this.mouse.y = point.y;
+      return;
+    }
     this.onResize();
-    this.mouse.x = event.pageX - this.offsetX;
-    this.mouse.y = event.pageY - this.offsetY;
-  };
+    this.mouse.x = pageX - this.offsetX;
+    this.mouse.y = pageY - this.offsetY;
+  }
 
   onTouchMove = (event: TouchEvent) => {
     const touch = event.touches[0];
     if (!touch) return null;
-    this.onResize();
-    this.mouse.x = touch.pageX - this.offsetX;
-    this.mouse.y = touch.pageY - this.offsetY;
+    this.moveTo(touch.clientX, touch.clientY, touch.pageX, touch.pageY);
     event.preventDefault();
     return null;
   };

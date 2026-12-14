@@ -4,9 +4,13 @@
 		<title>SvgVerlet.js - External File</title>
 		<meta charset="utf-8">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
 		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
 	</head>
 	<body>
 
@@ -15,25 +19,27 @@
 
 		<script type="text/javascript">
 			$(function(){
-
-				// Note: This will not work locally unless you are running a webserver.
-				// I recommend MAMP or WAMP
-
-				main = new examples.ColorSvgScene({file: "../svg/grass.svg"});
-				
-				$("#container").css("position","fixed");
-				$("#container").css("left","50%");
-				$("#container").css("top","50%");
-
-				main.addPlugin(new plugins.MousePull());
-
-				gravity = new plugins.Gravity();
-				gravity.y = - 0.1;
-				main.addPlugin(gravity);
-				
-				wind = new plugins.Wind(true);
-				wind.strength = 0.05;
-				main.addPlugin(wind);
+				var P = DemoKit.presets;
+				DemoKit.start({
+					controls: [].concat(
+						P.wind(0.05, 0.002, 0.01, 0.3),
+						P.mouse(0.004, 0.01),
+						[{ group: "Physics" }, P.gravity(-0.1, -0.3, 0.3), P.damping(0), P.tear(1)]
+					),
+					setup: function(){
+						var scene = new examples.ColorSvgScene({ file: "../svg/grass.svg" });  // needs a web server
+						var ctx = {
+							scene: scene,
+							mouse: new plugins.MousePull(),
+							gravity: new plugins.Gravity(),
+							wind: new plugins.Wind(true)
+						};
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.wind);
+						return ctx;
+					}
+				});
 			});
 		</script>
 

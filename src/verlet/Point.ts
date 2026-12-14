@@ -12,6 +12,8 @@ export class Point {
   originalY: number;
   forceX = 0;
   forceY = 0;
+  /** Share of last frame's velocity kept each frame: 1 never slows, lower values settle faster. */
+  friction = 1;
 
   constructor(public x: number, public y: number, public locked = false) {
     this.originalX = this.oldX = x;
@@ -32,8 +34,8 @@ export class Point {
     if (this.dead || this.down || this.locked) return null;
 
     const { x, y } = this;
-    this.x += x - this.oldX + this.forceX;
-    this.y += y - this.oldY + this.forceY;
+    this.x += (x - this.oldX) * this.friction + this.forceX;
+    this.y += (y - this.oldY) * this.friction + this.forceY;
     this.oldX = x;
     this.oldY = y;
     this.forceX = this.forceY = 0;

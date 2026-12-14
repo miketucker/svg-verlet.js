@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>SvgVerlet.js - Wind Chime</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
+		<script src="../js/jquery-1.9.1.min.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			/* Neon on black, in the green-to-violet range of the Nike demo; each tube's hue follows its pitch. */
+			html, body { background: #000; --ui-ink: #e8f0ee; --ui-bg: #000; }
+			.cord { stroke: #fff; stroke-opacity: .22; stroke-width: .75; }
+			.bar { stroke: #e8f0ee; stroke-width: 2; stroke-linecap: round; }
+			/* Each tube's colour is set from its pitch in the setup below; striking it only flashes the colour
+			   to white, so its size never changes. */
+			.tube { stroke-linecap: round; transition: stroke .9s ease-out; }
+			.tube.ringing { stroke: #fff; transition: none; }
+			.shine { display: none; }
+			.bead { fill: #fff; }
+			.sail { fill: #f25af2; stroke: #f25af2; stroke-width: 2; stroke-linejoin: round; }
+		</style>
+	</head>
+	<body>
+
+		<div id="container">
+			<svg xmlns="http://www.w3.org/2000/svg" width="600" height="700" viewBox="0 0 600 700">
+			</svg>
+		</div>
+
+		<script type="text/javascript">
+			$(function(){
+				var P = DemoKit.presets;
+				var SCALES = {
+					major: [0, 2, 4, 7, 9],
+					minor: [0, 3, 5, 7, 10],
+					whole: [0, 2, 4, 6, 8, 10]
+				};
+				var NAMES = ["C", "C♯", "D", "D♯", "E", "F", "F♯", "G", "G♯", "A", "A♯", "B"];
+
+				// Frequency of each tube relative to the lowest: the scale's steps, climbing into the next octave.
+				function ratios(scale, count) {
+					var steps = SCALES[scale];
+					var out = [];
+					for (var i = 0; i < count; i++) out.push(Math.pow(2, (steps[i % steps.length] + 12 * Math.floor(i / steps.length)) / 12));
+					return out;
+				}
+				function noteName(semitones) {
+					var midi = 72 + semitones; // 0 is C5
+					return NAMES[((midi % 12) + 12) % 12] + (Math.floor(midi / 12) - 1);
+				}
+
+				// Sound: a struck tube rings at the modes of a free bar, the higher ones dying away first.
+				// Browsers only start audio after a click or key, so the first one switches it on.
+				var sound = { on: true, pitch: 0, volume: 0.6, ring: 5, audio: null, out: null, voices: 0 };
+				function startAudio() {
+					if (!sound.on) return;
+					if (!sound.audio) {
+						var audio = sound.audio = new (window.AudioContext || window.webkitAudioContext)();
+						var master = sound.out = audio.createGain();
+						var limiter = audio.createDynamicsCompressor();
+						limiter.threshold.value = -12;
+						limiter.ratio.value = 6;
+						// A short generated room so the chime does not sound dry.
+						var room = audio.createConvolver();
+						var length = audio.sampleRate * 2.5;
+						var impulse = audio.createBuffer(2, length, audio.sampleRate);
+						for (var c = 0; c < 2; c++) {
+							var data = impulse.getChannelData(c);
+							for (var i = 0; i < length; i++) data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / length, 3);
+						}
+						room.buffer = impulse;
+						var wet = audio.createGain();
+						wet.gain.value = 0.25;
+						master.connect(limiter);
+						master.connect(room).connect(wet).connect(limiter);
+						limiter.connect(audio.destination);
+					}
+					sound.out.gain.value = sound.volume;
+					sound.audio.resume();
+				}
+				window.addEventListener("pointerdown", startAudio);
+				window.addEventListener("keydown", startAudio);
+
+				var MODES = [[1, 1, 1], [2.756, 0.5, 0.45], [5.404, 0.25, 0.22], [8.933, 0.12, 0.12]];
+				function ring(ratio, strength, pan) {
+					var audio = sound.audio;
+					if (!sound.on || !audio || audio.state !== "running" || sound.voices > 40) return;
+					var now = audio.currentTime;
+					var base = 523.25 * Math.pow(2, sound.pitch / 12) * ratio;
+					var level = Math.min(1, 0.15 + strength * 0.35) * 0.22;
+					var panner = audio.createStereoPanner ? audio.createStereoPanner() : audio.createGain();
+					if (panner.pan) panner.pan.value = Math.max(-0.8, Math.min(0.8, pan));
+					panner.connect(sound.out);
+					MODES.forEach(function(mode){
+						var decay = sound.ring * mode[2];
+						// The fundamental gets a slightly detuned twin, for the slow shimmer of a real tube.
+						[1, 1.0025].forEach(function(detune, twin){
+							if (twin && mode[0] !== 1) return;
+							var osc = audio.createOscillator();
+							var gain = audio.createGain();
+							osc.frequency.value = base * mode[0] * detune;
+							gain.gain.setValueAtTime(0, now);
+							gain.gain.linearRampToValueAtTime(level * mode[1] * (twin ? 0.4 : 1), now + 0.004);
+							gain.gain.exponentialRampToValueAtTime(0.0001, now + decay);
+							osc.connect(gain).connect(panner);
+							osc.start(now);
+							osc.stop(now + decay + 0.05);
+							sound.voices++;
+							osc.onended = function(){ sound.voices--; };
+						});
+					});
+				}
+
+				DemoKit.start({
+					controls: [].concat(
+						[
+							{ group: "Chime" },
+							{ key: "tubes", label: "Tubes", min: 3, max: 9, step: 1, value: 6, rebuild: true,
+								tip: "Number of tubes" },
+							{ key: "scale", type: "choice", label: "Scale", value: "major", rebuild: true,
+								options: [{ label: "Major", value: "major" }, { label: "Minor", value: "minor" }, { label: "Whole", value: "whole" }],
+								tip: "Major or minor pentatonic, or whole tone: sets the notes and so the tube lengths" },
+							{ key: "order", type: "choice", label: "Order", value: "ramp", rebuild: true,
+								options: [{ label: "Ramp", value: "ramp" }, { label: "Arch", value: "arch" }],
+								tip: "Longest tube at the left, or in the middle" },
+							{ key: "length", label: "Length", min: 160, max: 420, step: 5, value: 300, rebuild: true,
+								tip: "Length of the longest tube" },
+							{ group: "Sound" },
+							{ key: "sound", type: "choice", label: "Sound", value: "on",
+								options: [{ label: "Off", value: "off" }, { label: "On", value: "on" }],
+								tip: "Browsers start sound after your first click or key press",
+								apply: function(ctx, v){
+									sound.on = v === "on";
+									if (sound.on) { if (sound.audio) startAudio(); }
+									else if (sound.audio) sound.audio.suspend();
+								} },
+							{ key: "pitch", label: "Pitch", min: -12, max: 12, step: 1, value: 0,
+								format: function(v){ return noteName(v); },
+								tip: "Note of the longest tube", apply: function(ctx, v){ sound.pitch = v; } },
+							{ key: "volume", label: "Volume", min: 0, max: 1, step: 0.05, value: 0.6,
+								apply: function(ctx, v){ sound.volume = v; if (sound.out) sound.out.gain.value = v; } },
+							{ key: "ring", label: "Ring", min: 0.5, max: 10, step: 0.5, value: 5,
+								tip: "Seconds a tube keeps ringing", apply: function(ctx, v){ sound.ring = v; } },
+							{ group: "Strike" },
+							{ key: "sensitivity", label: "Touch", min: 0.05, max: 1.5, step: 0.05, value: 0.25,
+								tip: "Slowest knock that rings a tube; lower rings more easily",
+								apply: function(ctx, v){ ctx.scene.chime.sensitivity = v; } },
+							{ key: "bounce", label: "Bounce", min: 0, max: 0.9, step: 0.05, value: 0.35,
+								tip: "How much a bead bounces off a tube", apply: function(ctx, v){ ctx.scene.chime.bounce = v; } },
+							{ key: "strum", type: "choice", label: "Strum", value: "on",
+								options: [{ label: "Off", value: "off" }, { label: "On", value: "on" }],
+								tip: "Swipe the pointer through the tubes to knock them; drag to swing the chime",
+								apply: function(ctx, v){ ctx.scene.strum = v === "on"; } }
+						],
+						P.wind(0.004, 0.003, 0.006, 0.03),
+						[
+							{ key: "sail", label: "Sail", min: 1, max: 12, step: 0.5, value: 5,
+								tip: "How much more wind the sail catches than the rest",
+								apply: function(ctx, v){
+									// Light beads catch more wind than the heavy tubes, so they swing into them.
+									ctx.wind.gain.clear();
+									ctx.scene.tubes.forEach(function(tube){ ctx.wind.gain.set(tube.top, 0.3); ctx.wind.gain.set(tube.bottom, 0.3); });
+									ctx.scene.beads.forEach(function(bead){ ctx.wind.gain.set(bead.point, 1 + v * 0.5); });
+									ctx.scene.sail.forEach(function(point){ ctx.wind.gain.set(point, v); });
+								} },
+							{ group: "Physics" }, P.gravity(0.03), P.damping(0.004), P.passes(16)
+						]
+					),
+					actions: [{ label: "Gust", tip: "A strong gust from one side", run: function(ctx){
+						ctx.gust = { start: performance.now(), side: Math.random() < 0.5 ? -1 : 1 };
+					} }],
+					setup: function(params){
+						var steps = ratios(params.scale, params.tubes);
+						var scene = new examples.WindChimeScene({
+							ratios: steps, order: params.order, length: params.length,
+							// Nike's neon range: the lowest tube green, rising through cyan and blue to violet.
+							callback: function(){
+								this.svg.querySelectorAll('[id^="Verlets-tubes"] line').forEach(function(line){
+									var pitch = parseFloat(line.style.getPropertyValue("--pitch")) || 0;
+									line.setAttribute("stroke", util.Color.hsvToHex(0.3 + pitch * 0.49, 0.75, 0.95));
+								});
+							}
+						});
+						var wind = new plugins.Wind(false);
+						wind.strength = 0.004;
+						wind.zoom = 0.003;
+						wind.speed = 0.006;
+						var ctx = {
+							scene: scene,
+							wind: wind,
+							gravity: new plugins.Gravity(0.03, null, false),
+							grab: new plugins.Grab(28),
+							gust: null
+						};
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.wind);
+						scene.addPlugin(ctx.grab);
+						// A gust swells and fades over a second and a half, pushing the sail hardest.
+						scene.addPlugin({
+							init: function(){}, unload: function(){},
+							update: function(){
+								if (!ctx.gust) return;
+								var t = (performance.now() - ctx.gust.start) / 1500;
+								if (t > 1) { ctx.gust = null; return; }
+								var force = Math.sin(Math.PI * t) * 0.05 * ctx.gust.side;
+								scene.points.forEach(function(point){
+									if (!point.locked) point.force(force * (ctx.wind.gain.get(point) || 1) * 0.5, 0);
+								});
+							}
+						});
+						scene.strumPaused = function(){ return !!ctx.grab.held; };
+						scene.onStrike = function(tube, strength){
+							var x = (tube.top.x + tube.bottom.x) / 2;
+							ring(tube.ratio, strength, (x - scene.centerX) / 200);
+						};
+						return ctx;
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

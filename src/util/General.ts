@@ -16,6 +16,14 @@ export class General {
     }
   }
 
+  /** Converts a client (viewport) position into the SVG's own user coordinates. */
+  static svgPoint(svg: SVGSVGElement, clientX: number, clientY: number) {
+    const matrix = svg.getScreenCTM();
+    if (!matrix) return { x: clientX, y: clientY };
+    const point = new DOMPoint(clientX, clientY).matrixTransform(matrix.inverse());
+    return { x: point.x, y: point.y };
+  }
+
   static randomFromSeed() {
     const x = Math.sin(this.randomSeed++) * 10000;
     return x - Math.floor(x);

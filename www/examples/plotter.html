@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>SvgVerlet.js - Plotter Type</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
+		<script src="../js/jquery-1.9.1.min.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			html, body { background: #050505; --ui-ink: #e8e8e2; --ui-bg: #050505; }
+			#Verlets line { stroke: #e8e8e2; stroke-width: var(--pen, 1.3); stroke-linecap: round; stroke-linejoin: round; }
+			#Specks circle { fill: #e8e8e2; }
+		</style>
+	</head>
+	<body>
+
+		<div id="container"><svg xmlns="http://www.w3.org/2000/svg"><g id="Verlets"></g></svg></div>
+
+		<script type="text/javascript">
+			$(function(){
+				var P = DemoKit.presets;
+				DemoKit.start({
+					rebuildOnResize: true,
+					controls: [].concat(
+						[{ key: "text", type: "text", label: "Text", value: "PLOTTER TYPE", rebuild: true }],
+						P.wind(0.012, 0.004, 0.008, 0.15),
+						[
+							{ group: "Noise" },
+							{ key: "noiseAmount", label: "Amount", min: 0, max: 40, step: 0.5, value: 5,
+								tip: "How far noise moves each point's resting spot", apply: function(ctx, v){ ctx.home.noise = v; } },
+							{ key: "noiseScale", label: "Scale", min: 0.001, max: 0.05, step: 0.001, value: 0.012,
+								tip: "Higher values make neighbouring points wobble independently", apply: function(ctx, v){ ctx.home.zoom = v; } },
+							{ key: "noiseSpeed", label: "Speed", min: 0, max: 0.05, step: 0.001, value: 0.006,
+								tip: "How fast the wobble changes", apply: function(ctx, v){ ctx.home.speed = v; } },
+							{ group: "Physics" },
+							{ key: "homePull", label: "Home", min: 0, max: 0.01, step: 0.0001, value: 0.0025,
+								tip: "Pull back toward the original letterforms", apply: function(ctx, v){ ctx.home.strength = v; } },
+							P.damping(0.06),
+							P.gravity(0, 0, 0.05),
+							P.tear(2.2),
+							{ group: "Lettering" },
+							{ key: "unit", label: "Size", min: 6, max: 30, step: 1, value: 14, rebuild: true,
+								tip: "Letter size; redraws the text" },
+							{ key: "glyphWidth", label: "Width", min: 0.4, max: 2.2, step: 0.05, value: 1, rebuild: true,
+								tip: "Narrow to wide; redraws the text" },
+							{ key: "tracking", label: "Tracking", min: 0, max: 6, step: 0.1, value: 1.6, rebuild: true,
+								tip: "Space between letters, in font units; redraws the text" },
+							{ key: "weight", label: "Weight", min: 0.4, max: 10, step: 0.1, value: 1.3,
+								tip: "Thin to thick pen", apply: function(ctx, v){ document.documentElement.style.setProperty("--pen", v); } },
+							{ key: "roundness", label: "Round", min: 0, max: 100, step: 1, value: 20, rebuild: true,
+								tip: "0 is square corners, 20 the cut corners as drawn, 100 fully curved; redraws the text" },
+							{ key: "segment", label: "Segment", min: 0.5, max: 6, step: 0.25, value: 1.5, rebuild: true,
+								tip: "Pen segment length; shorter is bendier; redraws the text" }
+						]
+					),
+					// Dust the whole window, not just the text's box.
+					onFit: function(ctx, box){ DemoKit.specks(ctx.scene.svg, box); },
+					setup: function(params, kit){
+						var scene = new examples.PlotterTextScene({
+							text: params.text || " ",
+							unit: params.unit,
+							segmentLength: params.segment,
+							glyphWidth: params.glyphWidth,
+							tracking: params.tracking,
+							roundness: params.roundness / 100,
+							maxWidth: Math.max(320, window.innerWidth - kit.reserved())
+						});
+						var ctx = {
+							scene: scene,
+							wind: new plugins.Wind(false),
+							home: new plugins.HomePull(),
+							gravity: new plugins.Gravity(0, null, false)
+						};
+						scene.addPlugin(ctx.home);
+						scene.addPlugin(ctx.wind);
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(new plugins.Grab(28));
+						return ctx;
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

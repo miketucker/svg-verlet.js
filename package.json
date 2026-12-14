@@ -1,6 +1,6 @@
 {
   "name": "SvgVerlet",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "SVG-based Verlet physics library written in TypeScript.",
   "author": {
     "name": "Mike Tucker",

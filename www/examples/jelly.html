@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>SvgVerlet.js - Jelly Type</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
+		<script src="../js/jquery-1.9.1.min.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			/* The Media Space palette: gold, rose, raspberry, mauve and cyan on black. */
+			html, body { background: #000; --ui-ink: #e9e1d4; --ui-bg: #000; }
+			/* A thin outline in the letter's own colour keeps the joins between strokes seamless. */
+			#Jelly .letter { stroke-width: 1.5; stroke-linejoin: round; cursor: grab; }
+			#Box { fill: none; stroke: #e9e1d4; stroke-opacity: .3; stroke-width: 3; stroke-linejoin: round; }
+		</style>
+	</head>
+	<body>
+
+		<div id="container">
+			<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1400" viewBox="0 0 1400 1400">
+				<rect id="Box"/>
+			</svg>
+		</div>
+
+
+		<script type="text/javascript">
+			$(function(){
+				var P = DemoKit.presets;
+				// A square artboard wide enough for the largest box at any angle.
+				var FRAME = 1400;
+				var PALETTE = ["#D2BB77", "#C77776", "#C25480", "#B17FAC", "#1AACD2"];
+				var DEG = Math.PI / 180 / 60;
+				// Launch a letter upward with a little spin: the velocity is set through oldX/oldY.
+				function kick(letter, strength) {
+					var spin = (Math.random() - 0.5) * 0.08;
+					var centre = examples.JellyTextScene.centre(letter.points);
+					letter.points.forEach(function(p){
+						p.oldX = p.x + spin * (p.y - centre[1]);
+						p.oldY = p.y + strength - spin * (p.x - centre[0]);
+					});
+				}
+				DemoKit.start({
+					controls: [].concat(
+						[
+							{ key: "text", type: "text", label: "Text", value: "JELLY", rebuild: true },
+							{ group: "Letters" },
+							{ key: "thickness", label: "Thickness", min: 8, max: 120, step: 1, value: 100, rebuild: true,
+								tip: "How thick the strokes are extruded; redraws the letters" },
+							{ key: "bubbliness", label: "Bubbly", min: 0, max: 100, step: 1, value: 100, rebuild: true,
+								tip: "0 is crisp corners and flat ends; 100 rounds everything like a balloon; redraws the letters" },
+							{ key: "unit", label: "Size", min: 10, max: 40, step: 1, value: 22, rebuild: true,
+								tip: "Letter size; redraws the letters" },
+							{ key: "tracking", label: "Tracking", min: -10, max: 80, step: 1, value: 10, rebuild: true,
+								tip: "Space between letters; redraws the letters" },
+							{ group: "Jelly" },
+							{ key: "firmness", label: "Firmness", min: 0.01, max: 0.8, step: 0.01, value: 0.3,
+								tip: "How hard each letter springs back into shape", apply: function(ctx, v){ ctx.scene.firmness = v; } },
+							{ key: "upright", label: "Upright", min: 0, max: 1, step: 0.05, value: 0.5,
+								tip: "How much a tipped letter rights itself; 0 lets letters topple", apply: function(ctx, v){ ctx.scene.upright = v; } },
+							{ key: "shell", label: "Shell", min: 0, max: 1, step: 0.05, value: 0.5,
+								tip: "How firmly each short stretch of a stroke keeps its shape, so the outline cannot fold inside out", apply: function(ctx, v){ ctx.scene.shell = v; } },
+							{ group: "Box" },
+							{ key: "boxWidth", label: "Width", min: 300, max: 1100, step: 10, value: 1000,
+								tip: "Width of the box", apply: function(ctx, v){ ctx.box.width = v; ctx.box.draw(); } },
+							{ key: "boxHeight", label: "Height", min: 300, max: 800, step: 10, value: 700,
+								tip: "Height of the box", apply: function(ctx, v){ ctx.box.height = v; ctx.box.draw(); } },
+							{ key: "spin", label: "Spin", min: -120, max: 120, step: 1, value: 20,
+								tip: "Degrees per second the box turns; negative turns anticlockwise",
+								apply: function(ctx, v){ ctx.box.spin = v * DEG; } },
+							{ key: "bounce", label: "Bounce", min: 0, max: 0.9, step: 0.01, value: 0.2,
+								tip: "Speed kept when hitting a wall", apply: function(ctx, v){ ctx.box.bounce = v; } },
+							{ key: "grip", label: "Grip", min: 0, max: 1, step: 0.01, value: 0.6,
+								tip: "How much a turning wall drags letters along with it", apply: function(ctx, v){ ctx.box.friction = v; } }
+						],
+						[{ group: "Physics" }, P.gravity(0.03, 0, 0.1), P.damping(0.005), P.passes(4)]
+					),
+					actions: [
+						{ label: "Shake", tip: "Throw every letter in the air", run: function(ctx){
+							ctx.scene.letters.forEach(function(letter){ kick(letter, 8 + Math.random() * 10); });
+						} },
+						{ label: "Level", tip: "Turn the box back to level", run: function(ctx){
+							ctx.box.angle = 0;
+							ctx.box.draw();
+						} }
+					],
+					setup: function(params){
+						var scene = new examples.JellyTextScene({
+							text: params.text || " ",
+							thickness: params.thickness,
+							bubbliness: params.bubbliness / 100,
+							unit: params.unit,
+							tracking: params.tracking,
+							colors: PALETTE,
+							size: FRAME
+						});
+						var ctx = {
+							scene: scene,
+							gravity: new plugins.Gravity(0.03, null, false),
+							grab: new plugins.Grab(30),
+							box: new plugins.RotatingBox(FRAME / 2, FRAME / 2, params.boxWidth, params.boxHeight,
+								params.spin * DEG, 0.2, 0.6, document.getElementById("Box"))
+						};
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.grab);
+						scene.addPlugin(ctx.box);
+						return ctx;
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

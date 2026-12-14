@@ -4,9 +4,13 @@
 		<title>SvgVerlet.js - Nike</title>
 		<meta charset="utf-8">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
 		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
 	</head>
 	<body>
 
@@ -383,28 +387,31 @@
 
 		<script type="text/javascript">
 			$(function(){
-				$("#container").css("position","absolute");
-				$("#container").css("left","50%");
-				$("#container").css("top","50%");
-
-				main = new svg.Scene({
-					callback: function(){
-						$(this.svg).find("line,path").each(function(){
-							this.setAttribute("stroke",util.Color.hsvToHex(Math.random() * 0.5 + 0.3 ,Math.random() * 0.4 + 0.6,Math.random() * 0.3 + 0.7));
+				$("html,body").css("background-color", "#000");
+				var P = DemoKit.presets;
+				DemoKit.start({
+					controls: [].concat(
+						[{ group: "Shape" }, { key: "subdivisions", label: "Subdivide", min: 1, max: 8, step: 1, value: 1, rebuild: true,
+								tip: "Split every segment into this many pieces: more ripple in finer detail" }],
+						P.wind(0.1, 0.01, 0.01, 0.4),
+						P.mouse(0.02, 0.05, 0.2),
+						[{ group: "Physics" }, P.damping(0)]
+					),
+					setup: function(params){
+						var scene = new svg.Scene({
+							subdivisions: params.subdivisions,
+							callback: function(){
+								$(this.svg).find("line,path").each(function(){
+									this.setAttribute("stroke", util.Color.hsvToHex(Math.random() * 0.5 + 0.3, Math.random() * 0.4 + 0.6, Math.random() * 0.3 + 0.7));
+								});
+							}
 						});
-						
+						var ctx = { scene: scene, mouse: new plugins.MousePull(0.02, 0.05), wind: new plugins.Wind() };
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.wind);
+						return ctx;
 					}
 				});
-
-				$("html,body").css("background-color","#000");
-
-				main.addPlugin(new plugins.MousePull(0.02,0.05));
-			
-				wind = new plugins.Wind();
-				wind.strength = 0.1;
-				wind.speed = 0.01;
-				wind.zoom = 0.01;
-				main.addPlugin(wind);
 			});
 		</script>
 

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<title>SvgVerlet.js - Rope Bridge</title>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
+		<script src="../js/jquery-1.9.1.min.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
+		<style>
+			/* Abstract neon on black, like the Nike demo: every rope, hanger and plank gets its own hue. */
+			html, body { background: #000; --ui-ink: #e8f0ee; --ui-bg: #000; }
+			.rope { stroke-width: 2.5; stroke-linecap: round; }
+			.hanger { stroke-opacity: .55; stroke-width: 1; stroke-linecap: round; }
+			#Cliffs path { fill: none; stroke: #fff; stroke-opacity: .16; stroke-width: 1.5; stroke-linejoin: round; }
+			#container svg { overflow: visible; }
+			#Posts rect { fill: #e8f0ee; }
+			#Statics rect { stroke: none; }
+		</style>
+	</head>
+	<body>
+
+		<div id="container">
+			<svg xmlns="http://www.w3.org/2000/svg" width="900px" height="460px" viewBox="0 0 900 460">
+				<g id="Cliffs">
+					<path d="M-900 250 L170 250 L152 310 L164 370 L130 460 L110 1400 L-900 1400Z"/>
+					<path d="M1800 250 L730 250 L752 320 L738 400 L780 460 L800 1400 L1800 1400Z"/>
+				</g>
+				<g id="Posts">
+					<rect x="156" y="160" width="10" height="90" rx="2"/>
+					<rect x="734" y="160" width="10" height="90" rx="2"/>
+				</g>
+				<!-- Each plank is a Statics group carried by the matching LinkPlankN line. -->
+				<g id="Statics">
+					<g id="Plank0"><rect x="171" y="248" width="32.41" height="11" rx="2" fill="#c8874e"/></g>
+					<g id="Plank1"><rect x="202.11" y="262.69" width="31.7" height="11" rx="2" fill="#b3743f"/></g>
+					<g id="Plank2"><rect x="233.22" y="275.65" width="31.08" height="11" rx="2" fill="#d49a5f"/></g>
+					<g id="Plank3"><rect x="264.33" y="286.89" width="30.53" height="11" rx="2" fill="#a86a39"/></g>
+					<g id="Plank4"><rect x="295.44" y="296.4" width="30.07" height="11" rx="2" fill="#c8874e"/></g>
+					<g id="Plank5"><rect x="326.56" y="304.17" width="29.69" height="11" rx="2" fill="#b3743f"/></g>
+					<g id="Plank6"><rect x="357.67" y="310.22" width="29.41" height="11" rx="2" fill="#d49a5f"/></g>
+					<g id="Plank7"><rect x="388.78" y="314.54" width="29.22" height="11" rx="2" fill="#a86a39"/></g>
+					<g id="Plank8"><rect x="419.89" y="317.14" width="29.12" height="11" rx="2" fill="#c8874e"/></g>
+					<g id="Plank9"><rect x="451" y="318" width="29.12" height="11" rx="2" fill="#b3743f"/></g>
+					<g id="Plank10"><rect x="482.11" y="317.14" width="29.22" height="11" rx="2" fill="#d49a5f"/></g>
+					<g id="Plank11"><rect x="513.22" y="314.54" width="29.41" height="11" rx="2" fill="#a86a39"/></g>
+					<g id="Plank12"><rect x="544.33" y="310.22" width="29.69" height="11" rx="2" fill="#c8874e"/></g>
+					<g id="Plank13"><rect x="575.44" y="304.17" width="30.07" height="11" rx="2" fill="#b3743f"/></g>
+					<g id="Plank14"><rect x="606.56" y="296.4" width="30.53" height="11" rx="2" fill="#d49a5f"/></g>
+					<g id="Plank15"><rect x="637.67" y="286.89" width="31.08" height="11" rx="2" fill="#a86a39"/></g>
+					<g id="Plank16"><rect x="668.78" y="275.65" width="31.7" height="11" rx="2" fill="#c8874e"/></g>
+					<g id="Plank17"><rect x="699.89" y="262.69" width="32.41" height="11" rx="2" fill="#b3743f"/></g>
+				</g>
+				<g id="Verlets">
+					<line class="rope" x1="170" y1="250" x2="201.11" y2="264.69"/>
+					<line class="rope" x1="170" y1="168" x2="201.11" y2="177.65"/>
+					<line class="rope" x1="201.11" y1="264.69" x2="232.22" y2="277.65"/>
+					<line class="rope" x1="201.11" y1="177.65" x2="232.22" y2="186.17"/>
+					<line class="rope" x1="232.22" y1="277.65" x2="263.33" y2="288.89"/>
+					<line class="rope" x1="232.22" y1="186.17" x2="263.33" y2="193.56"/>
+					<line class="rope" x1="263.33" y1="288.89" x2="294.44" y2="298.4"/>
+					<line class="rope" x1="263.33" y1="193.56" x2="294.44" y2="199.8"/>
+					<line class="rope" x1="294.44" y1="298.4" x2="325.56" y2="306.17"/>
+					<line class="rope" x1="294.44" y1="199.8" x2="325.56" y2="204.91"/>
+					<line class="rope" x1="325.56" y1="306.17" x2="356.67" y2="312.22"/>
+					<line class="rope" x1="325.56" y1="204.91" x2="356.67" y2="208.89"/>
+					<line class="rope" x1="356.67" y1="312.22" x2="387.78" y2="316.54"/>
+					<line class="rope" x1="356.67" y1="208.89" x2="387.78" y2="211.73"/>
+					<line class="rope" x1="387.78" y1="316.54" x2="418.89" y2="319.14"/>
+					<line class="rope" x1="387.78" y1="211.73" x2="418.89" y2="213.43"/>
+					<line class="rope" x1="418.89" y1="319.14" x2="450" y2="320"/>
+					<line class="rope" x1="418.89" y1="213.43" x2="450" y2="214"/>
+					<line class="rope" x1="450" y1="320" x2="481.11" y2="319.14"/>
+					<line class="rope" x1="450" y1="214" x2="481.11" y2="213.43"/>
+					<line class="rope" x1="481.11" y1="319.14" x2="512.22" y2="316.54"/>
+					<line class="rope" x1="481.11" y1="213.43" x2="512.22" y2="211.73"/>
+					<line class="rope" x1="512.22" y1="316.54" x2="543.33" y2="312.22"/>
+					<line class="rope" x1="512.22" y1="211.73" x2="543.33" y2="208.89"/>
+					<line class="rope" x1="543.33" y1="312.22" x2="574.44" y2="306.17"/>
+					<line class="rope" x1="543.33" y1="208.89" x2="574.44" y2="204.91"/>
+					<line class="rope" x1="574.44" y1="306.17" x2="605.56" y2="298.4"/>
+					<line class="rope" x1="574.44" y1="204.91" x2="605.56" y2="199.8"/>
+					<line class="rope" x1="605.56" y1="298.4" x2="636.67" y2="288.89"/>
+					<line class="rope" x1="605.56" y1="199.8" x2="636.67" y2="193.56"/>
+					<line class="rope" x1="636.67" y1="288.89" x2="667.78" y2="277.65"/>
+					<line class="rope" x1="636.67" y1="193.56" x2="667.78" y2="186.17"/>
+					<line class="rope" x1="667.78" y1="277.65" x2="698.89" y2="264.69"/>
+					<line class="rope" x1="667.78" y1="186.17" x2="698.89" y2="177.65"/>
+					<line class="rope" x1="698.89" y1="264.69" x2="730" y2="250"/>
+					<line class="rope" x1="698.89" y1="177.65" x2="730" y2="168"/>
+					<line class="hanger" x1="201.11" y1="177.65" x2="201.11" y2="264.69"/>
+					<line class="hanger" x1="232.22" y1="186.17" x2="232.22" y2="277.65"/>
+					<line class="hanger" x1="263.33" y1="193.56" x2="263.33" y2="288.89"/>
+					<line class="hanger" x1="294.44" y1="199.8" x2="294.44" y2="298.4"/>
+					<line class="hanger" x1="325.56" y1="204.91" x2="325.56" y2="306.17"/>
+					<line class="hanger" x1="356.67" y1="208.89" x2="356.67" y2="312.22"/>
+					<line class="hanger" x1="387.78" y1="211.73" x2="387.78" y2="316.54"/>
+					<line class="hanger" x1="418.89" y1="213.43" x2="418.89" y2="319.14"/>
+					<line class="hanger" x1="450" y1="214" x2="450" y2="320"/>
+					<line class="hanger" x1="481.11" y1="213.43" x2="481.11" y2="319.14"/>
+					<line class="hanger" x1="512.22" y1="211.73" x2="512.22" y2="316.54"/>
+					<line class="hanger" x1="543.33" y1="208.89" x2="543.33" y2="312.22"/>
+					<line class="hanger" x1="574.44" y1="204.91" x2="574.44" y2="306.17"/>
+					<line class="hanger" x1="605.56" y1="199.8" x2="605.56" y2="298.4"/>
+					<line class="hanger" x1="636.67" y1="193.56" x2="636.67" y2="288.89"/>
+					<line class="hanger" x1="667.78" y1="186.17" x2="667.78" y2="277.65"/>
+					<line class="hanger" x1="698.89" y1="177.65" x2="698.89" y2="264.69"/>
+				</g>
+				<g id="Links">
+					<line id="LinkPlank0" x1="170" y1="250" x2="201.11" y2="264.69"/>
+					<line id="LinkPlank1" x1="201.11" y1="264.69" x2="232.22" y2="277.65"/>
+					<line id="LinkPlank2" x1="232.22" y1="277.65" x2="263.33" y2="288.89"/>
+					<line id="LinkPlank3" x1="263.33" y1="288.89" x2="294.44" y2="298.4"/>
+					<line id="LinkPlank4" x1="294.44" y1="298.4" x2="325.56" y2="306.17"/>
+					<line id="LinkPlank5" x1="325.56" y1="306.17" x2="356.67" y2="312.22"/>
+					<line id="LinkPlank6" x1="356.67" y1="312.22" x2="387.78" y2="316.54"/>
+					<line id="LinkPlank7" x1="387.78" y1="316.54" x2="418.89" y2="319.14"/>
+					<line id="LinkPlank8" x1="418.89" y1="319.14" x2="450" y2="320"/>
+					<line id="LinkPlank9" x1="450" y1="320" x2="481.11" y2="319.14"/>
+					<line id="LinkPlank10" x1="481.11" y1="319.14" x2="512.22" y2="316.54"/>
+					<line id="LinkPlank11" x1="512.22" y1="316.54" x2="543.33" y2="312.22"/>
+					<line id="LinkPlank12" x1="543.33" y1="312.22" x2="574.44" y2="306.17"/>
+					<line id="LinkPlank13" x1="574.44" y1="306.17" x2="605.56" y2="298.4"/>
+					<line id="LinkPlank14" x1="605.56" y1="298.4" x2="636.67" y2="288.89"/>
+					<line id="LinkPlank15" x1="636.67" y1="288.89" x2="667.78" y2="277.65"/>
+					<line id="LinkPlank16" x1="667.78" y1="277.65" x2="698.89" y2="264.69"/>
+					<line id="LinkPlank17" x1="698.89" y1="264.69" x2="730" y2="250"/>
+				</g>
+				<g id="Locks">
+					<circle cx="170" cy="250" r="4"/>
+					<circle cx="730" cy="250" r="4"/>
+					<circle cx="170" cy="168" r="4"/>
+					<circle cx="730" cy="168" r="4"/>
+				</g>
+			</svg>
+		</div>
+
+
+		<script type="text/javascript">
+			$(function(){
+				var P = DemoKit.presets;
+				// Pull mode yanks the bridge; cut mode slices the ropes.
+				function setMode(ctx) {
+					ctx.cutter.enabled = ctx.mode === "cut";
+					ctx.mouse.downStrength = ctx.mode === "cut" ? ctx.mouse.strength : ctx.press;
+				}
+				DemoKit.start({
+					controls: [].concat(
+						[
+							{ group: "Drag" },
+							{ key: "mode", type: "choice", label: "Mode", value: "pull",
+								options: [{ label: "Pull", value: "pull" }, { label: "Cut", value: "cut" }],
+								tip: "Pull yanks the bridge until a rope snaps; Cut slices through it",
+								apply: function(ctx, v){ ctx.mode = v; setMode(ctx); } },
+							{ key: "hover", label: "Hover", min: 0, max: 0.02, step: 0.0005, value: 0.0015,
+								tip: "Pull toward the cursor while it moves", apply: function(ctx, v){ ctx.mouse.strength = v; setMode(ctx); } },
+							{ key: "press", label: "Pull", min: 0, max: 0.15, step: 0.001, value: 0.05,
+								tip: "Grip strength in Pull mode", apply: function(ctx, v){ ctx.press = v; setMode(ctx); } }
+						],
+						P.wind(0.004, 0.002, 0.01, 0.03),
+						[{ group: "Physics" }, P.gravity(0.02), P.damping(0.008), P.tear(1.25), P.passes(10)]
+					),
+					setup: function(){
+						// Nike's palette: hues from green through cyan and blue to violet, bright and saturated.
+						function neon(){ return util.Color.hsvToHex(Math.random() * 0.5 + 0.3, Math.random() * 0.4 + 0.6, Math.random() * 0.3 + 0.7); }
+						var scene = new svg.Scene({
+							constraintIterations: 10, friction: 0.992, tearFactor: 1.25,
+							callback: function(){
+								$(this.svg).find(".rope, .hanger").each(function(){ this.setAttribute("stroke", neon()); });
+								$(this.svg).find("#Statics rect").each(function(){
+									this.setAttribute("fill", neon());
+									this.setAttribute("rx", "5.5");
+								});
+							}
+						});
+						var ctx = {
+							scene: scene,
+							mode: "pull",
+							press: 0.05,
+							mouse: new plugins.MousePull(0.0015, 0.05),
+							cutter: new plugins.Cutter(),
+							gravity: new plugins.Gravity(0.02, null, false),
+							wind: new plugins.Wind(false)
+						};
+						scene.addPlugin(ctx.gravity);
+						scene.addPlugin(ctx.wind);
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.cutter);
+						return ctx;
+					}
+				});
+			});
+		</script>
+	</body>
+</html>

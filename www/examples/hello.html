@@ -7,9 +7,13 @@
 		<title>SvgVerlet.js - Hello</title>
 		<meta charset="utf-8">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
 		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
 	</head>
 	<body>
 
@@ -260,16 +264,21 @@
 		<!-- You're all I ever wanted... -->				
 		<script type="text/javascript">
 			$(function(){
-				$("#container").css("position","absolute");
-				$("#container").css("left","50%");
-
-				main = new examples.ColorSvgScene({
-					verticalAlign:"top"
+				var P = DemoKit.presets;
+				DemoKit.start({
+					align: { x: "center", y: "top" },
+					controls: [].concat(
+						P.mouse(0.004, 0.01),
+						[{ group: "Physics" }, P.gravity(0.02), P.damping(0), P.tear(1)]
+					),
+					setup: function(){
+						var scene = new examples.ColorSvgScene();
+						var ctx = { scene: scene, mouse: new plugins.MousePull(), gravity: new plugins.Gravity() };
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.gravity);
+						return ctx;
+					}
 				});
-
-				main.addPlugin(new plugins.MousePull());
-				main.addPlugin(new plugins.Gravity());
-				main.offsetFrame(0,-20);
 			});
 		</script>
 

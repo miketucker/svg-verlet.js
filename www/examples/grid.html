@@ -4,9 +4,13 @@
 		<title>SvgVerlet.js - Grid</title>
 		<meta charset="utf-8">
 		<link rel="stylesheet" href="../css/style.css"/>
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="../css/demo-ui.css?v=1.0.0"/>
 		<script src="../js/jquery-1.9.1.min.js"></script>
 		<script src="../js/stats.js"></script>
-		<script src="../js/svgVerlet.js"></script>
+		<script src="../js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+		<script src="../js/demo-kit.js?v=1.0.0"></script>
 	</head>
 	<body>
 
@@ -32,15 +36,56 @@
 
 		<script type="text/javascript">
 			$(function(){
-				$("#container").css("position","fixed");
-				$("#container").css("left","50%");
-				$("#container").css("top","50%");
-
-				main = new examples.GenerativeSvgScene();
-
-				main.addPlugin(new plugins.MousePull(0.04));
-				wind = new plugins.Wind(true);
-				main.addPlugin(wind);
+				var P = DemoKit.presets;
+				DemoKit.start({
+					controls: [].concat(
+						[
+							{ group: "Layout" },
+							{ key: "layout", type: "choice", label: "Layout", value: "rings", rebuild: true,
+								options: [{ label: "Rings", value: "rings" }, { label: "Spiral", value: "spiral" }, { label: "Grid", value: "grid" }] },
+							{ key: "density", label: "Density", min: 1, max: 9, step: 1, value: 4, rebuild: true,
+								tip: "More strands, always a count that completes the layout: whole rings, a full square, or a Fibonacci spiral",
+								format: function(v, params){ return v + " · " + examples.GenerativeSvgScene.countFor(params.layout, v); } },
+							{ key: "spacing", label: "Spacing", min: 10, max: 140, step: 1, value: 60, rebuild: true,
+								tip: "Distance between rings, spiral turns or grid cells" },
+							{ group: "Spiral" },
+							{ key: "spiralAngle", label: "Angle", min: 0, max: 360, step: 0.1, value: 137.5, rebuild: true,
+								tip: "Degrees turned from one strand to the next; 137.5 is the golden angle (Spiral layout)" },
+							{ key: "spiralSpread", label: "Spread", min: 0.2, max: 1.5, step: 0.01, value: 0.5, rebuild: true,
+								tip: "0.5 packs strands evenly like sunflower seeds; 1 opens into an Archimedean spiral (Spiral layout)" },
+							{ group: "Strands" },
+							{ key: "segments", label: "Segments", min: 1, max: 12, step: 1, value: 3, rebuild: true,
+								tip: "Verlet sticks per strand: more bend more smoothly" },
+							{ key: "length", label: "Length", min: 8, max: 200, step: 1, value: 35, rebuild: true,
+								tip: "Length of each strand" },
+							{ key: "angle", label: "Direction", min: 0, max: 360, step: 1, value: 45, rebuild: true,
+								tip: "Which way the strands point, in degrees" },
+							{ key: "orient", type: "choice", label: "Orient", value: "fixed", rebuild: true,
+								options: [{ label: "Fixed", value: "fixed" }, { label: "Radial", value: "radial" }],
+								tip: "Fixed: all strands point the same way. Radial: they point out from the centre, offset by Direction" }
+						],
+						P.wind(0.1, 0.002, 0.01, 0.4),
+						P.mouse(0.04, 0.01, 0.15),
+						[{ group: "Physics" }, P.damping(0)]
+					),
+					setup: function(params){
+						var scene = new examples.GenerativeSvgScene({
+							layout: params.layout,
+							count: examples.GenerativeSvgScene.countFor(params.layout, params.density),
+							spacing: params.spacing,
+							spiralAngle: params.spiralAngle,
+							spiralSpread: params.spiralSpread,
+							segments: params.segments,
+							length: params.length,
+							angle: params.angle,
+							orient: params.orient
+						});
+						var ctx = { scene: scene, mouse: new plugins.MousePull(0.04), wind: new plugins.Wind(true) };
+						scene.addPlugin(ctx.mouse);
+						scene.addPlugin(ctx.wind);
+						return ctx;
+					}
+				});
 			});
 		</script>
 
