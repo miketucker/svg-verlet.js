@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1">
+		<title>SvgVerlet.js - Editor</title>
+		<meta name="description" content="Draw SVG and play it with Verlet physics: lines become sticks, circles pin points, wind and gravity move the rest.">
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.css"/>
+		<link rel="stylesheet" href="css/editor.css?v=1.0.0"/>
+		<script src="js/jquery-1.9.1.min.js"></script>
+		<script src="js/svgVerlet.js?v=1.0.0"></script>
+		<script src="https://cdn.jsdelivr.net/gh/miketucker/MiniGuiJS@487821f/minigui.js"></script>
+	</head>
+	<body>
+		<header id="topbar">
+			<a class="ed-brand" href="index.html" title="All demos">SvgVerlet<span>Editor</span></a>
+			<nav class="ed-actions" aria-label="Document">
+				<button id="btn-new" title="Start a blank drawing">New</button>
+				<button id="btn-open" title="Open an SVG or font file (⌘O), or drop one anywhere">Open…</button>
+				<button id="btn-testbed" title="Load svg/grass.svg, the External SVG demo's file">Testbed</button>
+				<button id="btn-export" title="Download the drawing as SVG (⌘S)">Export SVG</button>
+				<span class="ed-sep"></span>
+				<button id="btn-undo" title="Undo (⌘Z)">Undo</button>
+				<button id="btn-redo" title="Redo (⇧⌘Z)">Redo</button>
+			</nav>
+			<span id="doc-name" class="ed-doc-name"></span>
+			<span id="mode" class="ed-mode" data-mode="edit">Editing</span>
+			<span id="autosave" class="ed-autosave" data-state="saved"></span>
+			<button id="zoom" class="ed-zoom" title="Fit the artboard (⌘0)">100%</button>
+			<input id="file-input" type="file" accept=".svg,image/svg+xml,.ttf,.otf,.woff" multiple hidden>
+		</header>
+
+		<main id="canvas">
+			<svg id="editor" xmlns="http://www.w3.org/2000/svg" aria-label="Drawing canvas">
+				<defs>
+					<pattern id="ed-grid-pattern" patternUnits="userSpaceOnUse" width="10" height="10">
+						<path d="M10 0H0V10" fill="none" stroke="#000" stroke-opacity=".09"/>
+					</pattern>
+				</defs>
+				<g id="ed-under">
+					<rect id="ed-artboard"/>
+					<rect id="ed-grid" fill="url(#ed-grid-pattern)"/>
+				</g>
+				<g id="ed-over"></g>
+			</svg>
+			<div id="stage"></div>
+		</main>
+
+		<nav id="toolbar" class="ed-panel" aria-label="Tools"></nav>
+
+		<section id="layers" class="ed-panel" aria-label="Layers">
+			<header class="ed-panel-head">
+				<span>Layers</span>
+				<select id="layer-kind" title="Kind of the selected layer: sets how the engine plays it"></select>
+			</header>
+			<ul id="layer-list"></ul>
+			<footer class="ed-layer-tools">
+				<select id="layer-add" title="Add a layer">
+					<option value="">+ Add layer…</option>
+				</select>
+				<button id="layer-up" class="ed-icon-button" title="Move layer up" aria-label="Move layer up"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 13V3M4 7l4-4 4 4"/></svg></button>
+				<button id="layer-down" class="ed-icon-button" title="Move layer down" aria-label="Move layer down"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3v10M4 9l4 4 4-4"/></svg></button>
+				<button id="layer-delete" class="ed-icon-button" title="Delete layer and its contents" aria-label="Delete layer"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4.5h10M6.5 4.5V3h3v1.5M4.5 4.5l.7 8.5h5.6l.7-8.5"/></svg></button>
+			</footer>
+		</section>
+
+		<aside id="side" aria-label="Simulation and inspector"></aside>
+
+		<footer id="statusbar">
+			<span id="status" data-kind="hint"></span>
+			<span id="coords"></span>
+		</footer>
+
+		<div id="drop" hidden>
+			<div class="ed-drop-card">
+				<strong>Drop to open</strong>
+				<span class="ed-drop-replace">Replaces the drawing (⌘Z undoes). Hold Shift to add to it instead.</span>
+				<span class="ed-drop-merge">Adds to the drawing, joining layers of the same name.</span>
+				<span>Fonts (.ttf, .otf, .woff) join the Text tool's list.</span>
+			</div>
+		</div>
+
+		<script src="js/editor/geometry.js?v=1.0.0"></script>
+		<script src="js/editor/document.js?v=1.0.0"></script>
+		<script src="js/editor/fonts.js?v=1.0.0"></script>
+		<script src="js/editor/sim.js?v=1.0.0"></script>
+		<script src="js/editor/editor.js?v=1.0.0"></script>
+	</body>
+</html>

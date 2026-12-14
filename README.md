@@ -10,11 +10,7 @@ A Verlet physics engine for SVG, written in TypeScript. Lines become strings and
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-3178c6?logo=typescript&logoColor=white)](tsconfig.json)
 [![Demos](https://img.shields.io/badge/demos-live-e8ece9)](https://miketucker.github.io/svg-verlet.js/)
 
-[**Live demos**](https://miketucker.github.io/svg-verlet.js/) · [Quick start](#quick-start) · [Authoring SVGs](#authoring-svgs) · [API](#api)
-
-<a href="https://miketucker.github.io/svg-verlet.js/examples/plotter.html"><img src="docs/examples/plotter.gif" width="32%" alt="Single-stroke plotter lettering being pulled and sprung back"></a>
-<a href="https://miketucker.github.io/svg-verlet.js/examples/windchime.html"><img src="docs/examples/windchime.gif" width="32%" alt="A wind chime swaying and ringing"></a>
-<a href="https://miketucker.github.io/svg-verlet.js/examples/tear.html"><img src="docs/examples/tear.gif" width="32%" alt="A pinned cloth being torn apart"></a>
+[**Live demos**](https://miketucker.github.io/svg-verlet.js/) · [**Editor**](https://miketucker.github.io/svg-verlet.js/editor.html) · [Quick start](#quick-start) · [Authoring SVGs](#authoring-svgs) · [API](#api)
 
 </div>
 
@@ -36,6 +32,20 @@ Every demo has a live control panel for tuning the physics, plus pause, reset, S
 | [![Jelly Type](docs/examples/jelly.gif)](https://miketucker.github.io/svg-verlet.js/examples/jelly.html)<br>**[Jelly Type](https://miketucker.github.io/svg-verlet.js/examples/jelly.html)**<br><sub>Balloon letters tumbling in a turning box</sub> | [![Rope Bridge](docs/examples/bridge.gif)](https://miketucker.github.io/svg-verlet.js/examples/bridge.html)<br>**[Rope Bridge](https://miketucker.github.io/svg-verlet.js/examples/bridge.html)**<br><sub>Neon planks and ropes that snap under strain</sub> | [![Hello](docs/examples/hello.gif)](https://miketucker.github.io/svg-verlet.js/examples/hello.html)<br>**[Hello](https://miketucker.github.io/svg-verlet.js/examples/hello.html)**<br><sub>Letters and signs on a web of strings</sub> |
 | [![Grid](docs/examples/grid.gif)](https://miketucker.github.io/svg-verlet.js/examples/grid.html)<br>**[Grid](https://miketucker.github.io/svg-verlet.js/examples/grid.html)**<br><sub>Generated strands in rings, spirals or grids</sub> | [![Grass](docs/examples/grass.gif)](https://miketucker.github.io/svg-verlet.js/examples/grass.html)<br>**[Grass](https://miketucker.github.io/svg-verlet.js/examples/grass.html)**<br><sub>Swaying grass and a dandelion, with waves of wind rolling across</sub> | [![Nike](docs/examples/nike.gif)](https://miketucker.github.io/svg-verlet.js/examples/nike.html)<br>**[Nike](https://miketucker.github.io/svg-verlet.js/examples/nike.html)**<br><sub>A figure drawn in springy coloured lines</sub> |
 | [![Media Space](docs/examples/media-space.gif)](https://miketucker.github.io/svg-verlet.js/examples/media-space.html)<br>**[Media Space](https://miketucker.github.io/svg-verlet.js/examples/media-space.html)**<br><sub>Outlines rippling through a noise field</sub> | [![External SVG](docs/examples/external-file.gif)](https://miketucker.github.io/svg-verlet.js/examples/external-file.html)<br>**[External SVG](https://miketucker.github.io/svg-verlet.js/examples/external-file.html)**<br><sub>A scene loaded from a separate SVG file</sub> | |
+
+## Editor
+
+<a href="https://miketucker.github.io/svg-verlet.js/editor.html"><img src="docs/editor.png" alt="The SvgVerlet editor with the grass testbed open: tools on the left, layers bottom left, the Simulation and Inspector panels on the right, and a grass blade's points selected with its shared joints marked in orange"></a>
+
+[`editor.html`](https://miketucker.github.io/svg-verlet.js/editor.html) is a small vector editor whose layers are the engine's groups, so a drawing can be played, paused and reset where it was drawn. It opens with the External SVG demo's [`grass.svg`](www/svg/grass.svg) as a testbed.
+
+- **Draw:** select and resize, edit points, line, pen (polylines and polygons), rectangle, ellipse and text. Ends snap onto existing points so sticks join, and the *Segments* option turns a line into a rope.
+- **Rig:** pick a layer's kind (Verlets, Rigid, Soft, Rubber, Points, Hidden, Locks, Wind or plain Art). Shapes drawn in a physics layer come out in the form the engine reads, and a ⚠ count flags anything a layer can't simulate, with a click to convert it. The *Lock* tool pins points, the *Wind* tool marks the points that catch the wind, and dragging a joint in the point editor moves every line that meets there.
+- **Text:** type with a choice of web fonts (or drop a `.ttf`, `.otf` or `.woff`), then convert it to outlines (one path per glyph, via [opentype.js](https://opentype.js.org/)) or to single-stroke `PlotterFont` lettering.
+- **Play:** the [MiniGuiJS](https://github.com/miketucker/MiniGuiJS) panel plays, pauses (<kbd>Space</kbd>), resets (<kbd>R</kbd>) and stops (<kbd>Esc</kbd>) the simulation. It also tunes gravity, damping, solver passes, tearing, walls, noise wind or breeze, and what dragging does (grab, pull or cut). *Bake pose* writes a simulated moment back into the drawing.
+- **Files:** drop SVG files anywhere to open them (hold <kbd>Shift</kbd> to add them to the drawing), paste SVG markup, and export a clean SVG that keeps the physics settings in a `data-sim` attribute. The drawing, settings and view autosave to `localStorage`, and undo covers every edit.
+
+The editor is plain scripts in [`www/js/editor`](www/js/editor) on top of the `svgVerlet.js` bundle and needs no build step. It runs from disk, though the testbed (like any external file) loads only over HTTP.
 
 ## Quick start
 
@@ -116,6 +126,8 @@ A typical design loop:
 2. Open the SVG in your vector editor and name the layers as above.
 3. Save, then refresh the browser.
 
+Or drop the SVG into the [editor](#editor), which shows each layer's kind, flags shapes the engine would skip and plays the result in place.
+
 > [!TIP]
 > Lines join only where their endpoints land on the same spot (within about half a unit), so turn on point snapping in your editor to connect strings cleanly.
 
@@ -191,6 +203,7 @@ src/
 ├── examples/   Scenes generated in code
 └── util/       Noise, quadtree, plotter font and helpers
 www/            The demo site, deployed to GitHub Pages on push to master
+www/js/editor/  The editor: geometry, document model, fonts, simulation and UI
 docs/examples/  Preview GIFs for this README
 ```
 
